@@ -36,7 +36,12 @@ def fall_back_db_to_db_qry(src_db, dest_db, query, dest_schema=None, temp=True,
     # comments are defined by at least 2 dashes followed by a line break or the end of the query
     # comments with /* */ do not need to be filtered out from the query
     query = re.sub('(-){2,}.*(\n|$)', ' ', query)
-    output_file = os.path.join(os.getcwd(),
+    if 'System32' in os.getcwd():
+        _dir = os.environ.get("LOCALAPPDATA")
+    else:
+        _dir = os.getcwd()
+
+    output_file = os.path.join(_dir,
                                f"data_{datetime.datetime.now().strftime('%Y%m%d%H%M')}.csv")
     # Cannot use because if GDAL suspects there is a PK it gets dropped from the output!
     # src_db.query_to_csv(query, output_file=output_file, strict=True, open_file=False, sep=',', quote_strings=True,
@@ -515,7 +520,7 @@ def sql_to_pg(ms, pg, org_table, LDAP=False, spatial=True, org_schema=None, dest
         ogr_response = subprocess.check_output(shlex.split(cmd.replace('\n', ' ')), stderr=subprocess.STDOUT,
                                                env=cmd_env)
 
-        if not pg.table_exists(dest_table, schema=dest_schema):
+        if not pg.table_exists(dest_table, schema=dest_schema) or 'ERROR' in str(ogr_response):
             query = f"select * from {org_schema}.{org_table}"
             fall_back_db_to_db_qry(ms, pg, query,  dest_schema=dest_schema, temp=temp, dest_table=dest_table )
 
