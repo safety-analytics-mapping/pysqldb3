@@ -3522,3 +3522,68 @@ class TestSqlToSqlPkErr:
     def test_sql_to_sql_qry_basic_table_pk_err(self):
         base_table_qry_transfer_pk_err(sql, test_org_schema, test_sql_to_sql_tbl_from, sql, test_dest_schema,
                                        test_sql_to_sql_tbl_to)
+
+
+def testRunFromscheduler():
+    # fatal to ris with passthrough csv - in scheduler writes to system 32 dir which has permissions issue
+
+    fatal_db = pysqldb.DbConnect(type='ms', server='dotgissql01', database= 'FATALITY', user='risread', password='1YNJNHdrOnLkElg')
+    fatal_tbl = 'fatal_victim'
+    tbl = 'stg_fatal_victim'
+    data_io.sql_to_pg(fatal_db, db, fatal_tbl,
+                      dest_schema=pg_schema, dest_table=tbl, temp=False
+                      # , LDAP=True,
+                      # pg_encoding='WIN1252'
+                      )
+    assert db.table_exists(tbl, schema=pg_schema)
+
+    # todo figure out which part is failing for tests
+
+    # ----------stg_fatal_victim-----
+    #
+    #
+    # Bulk loading data...
+    # Ogr2ogr Output:
+    # b"FAILURE:\r\nUnable to open datasource `C:\\Windows\\System32\\_temp_data_20261204140013.csv' with the following drivers.\r\n  -> `PCIDSK'\r\n  -> `JP2OpenJPEG'\r\n  -> `PDF'\r\n  -> `MBTiles'\r\n  -> `EEDA'\r\n  -> `DB2ODBC'\r\n  -> `ESRI Shapefile'\r\n  -> `MapInfo File'\r\n  -> `UK .NTF'\r\n  -> `OGR_SDTS'\r\n  -> `S57'\r\n  -> `DGN'\r\n  -> `OGR_VRT'\r\n  -> `REC'\r\n  -> `Memory'\r\n  -> `BNA'\r\n  -> `CSV'\r\n  -> `NAS'\r\n  -> `GML'\r\n  -> `GPX'\r\n  -> `LIBKML'\r\n  -> `KML'\r\n  -> `GeoJSON'\r\n  -> `GeoJSONSeq'\r\n  -> `ESRIJSON'\r\n  -> `TopoJSON'\r\n  -> `Interlis 1'\r\n  -> `Interlis 2'\r\n  -> `OGR_GMT'\r\n  -> `GPKG'\r\n  -> `SQLite'\r\n  -> `ODBC'\r\n  -> `WAsP'\r\n  -> `PGeo'\r\n  -> `MSSQLSpatial'\r\n  -> `PostgreSQL'\r\n  -> `MySQL'\r\n  -> `OpenFileGDB'\r\n  -> `XPlane'\r\n  -> `DXF'\r\n  -> `CAD'\r\n  -> `Geoconcept'\r\n  -> `GeoRSS'\r\n  -> `GPSTrackMaker'\r\n  -> `VFK'\r\n  -> `PGDUMP'\r\n  -> `OSM'\r\n  -> `GPSBabel'\r\n  -> `SUA'\r\n  -> `OpenAir'\r\n  -> `OGR_PDS'\r\n  -> `WFS'\r\n  -> `WFS3'\r\n  -> `HTF'\r\n  -> `AeronavFAA'\r\n  -> `Geomedia'\r\n  -> `EDIGEO'\r\n  -> `GFT'\r\n  -> `SVG'\r\n  -> `CouchDB'\r\n  -> `Cloudant'\r\n  -> `Idrisi'\r\n  -> `ARCGEN'\r\n  -> `SEGUKOOA'\r\n  -> `SEGY'\r\n  -> `ODS'\r\n  -> `XLSX'\r\n  -> `ElasticSearch'\r\n  -> `Walk'\r\n  -> `Carto'\r\n  -> `SXF'\r\n  -> `Selafin'\r\n  -> `JML'\r\n  -> `PLSCENES'\r\n  -> `CSW'\r\n  -> `VDV'\r\n  -> `GMLAS'\r\n  -> `MVT'\r\n  -> `TIGER'\r\n  -> `AVCBin'\r\n  -> `AVCE00'\r\n  -> `NGW'\r\n  -> `HTTP'\r\n"
+    # Bulk CSV loading failed.
+    # Traceback (most recent call last):
+    #   File "C:\Program Files\Python314\Lib\site-packages\pysqldb3\pysqldb3.py", line 1214, in csv_to_table
+    #     raise AssertionError('Bulk CSV loading failed.'.format(schema, table))
+    # AssertionError: Bulk CSV loading failed.
+    #
+    # During handling of the above exception, another exception occurred:
+    #
+    # Traceback (most recent call last):
+    #   File "C:\Users\SHostetter\Desktop\GIT\ris_db_mgmt\fatal_to_pg.py", line 410, in <module>
+    #     print (run(db, schema, force, testing))
+    #            ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    #   File "C:\Users\SHostetter\Desktop\GIT\ris_db_mgmt\fatal_to_pg.py", line 380, in run
+    #     import_raw_data(db, fatal_db, sdv_db)
+    #     ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+    #   File "C:\Users\SHostetter\Desktop\GIT\ris_db_mgmt\fatal_to_pg.py", line 190, in import_raw_data
+    #     _ = import_raw_to_stg(db, fatal_db, tbl.lower())
+    #   File "C:\Users\SHostetter\Desktop\GIT\ris_db_mgmt\fatal_to_pg.py", line 166, in import_raw_to_stg
+    #     pysqldb.sql_to_pg(fatal_db, db, fatal_tbl,
+    #     ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+    #                       dest_schema='staging', dest_table=tbl, temp=False
+    #                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    #                       # , LDAP=True,
+    #                       ^^^^^^^^^^^^^^
+    #                       #pg_encoding='WIN1252'
+    #                       ^^^^^^^^^^^^^^^^^^^^^^
+    #                       )
+    #                       ^
+    #   File "C:\Program Files\Python314\Lib\site-packages\pysqldb3\data_io.py", line 529, in sql_to_pg
+    #     fall_back_db_to_db_qry(ms, pg, query,  dest_schema=dest_schema, temp=temp, dest_table=dest_table )
+    #     ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    #   File "C:\Program Files\Python314\Lib\site-packages\pysqldb3\data_io.py", line 48, in fall_back_db_to_db_qry
+    #     dest_db.csv_to_table(input_file=output_file, table=dest_table, schema=dest_schema, temp_table=False, temp=temp, allow_max_varchar=True, overwrite=True)
+    #     ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    #   File "C:\Program Files\Python314\Lib\site-packages\pysqldb3\pysqldb3.py", line 1222, in csv_to_table
+    #     raise AssertionError(
+    #         'Bulk CSV loading failed.'.format(schema, table)
+    #     )
+    # AssertionError: Bulk CSV loading failed.
+    #
+    #
+    pass
