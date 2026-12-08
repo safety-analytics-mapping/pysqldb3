@@ -3522,3 +3522,4 @@ class TestSqlToSqlPkErr:
     def test_sql_to_sql_qry_basic_table_pk_err(self):
         base_table_qry_transfer_pk_err(sql, test_org_schema, test_sql_to_sql_tbl_from, sql, test_dest_schema,
                                        test_sql_to_sql_tbl_to)
+
