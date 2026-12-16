@@ -443,7 +443,13 @@ def upload_geospatial(dbo, path, schema = None, table = None, srid = '2263', gda
         
         table = table.lower()
         
-        # put double quotes if dbo = PG for any tbl names with special chars
+        # Put double quotes if dbo = PG for any tbl names with special chars.
+        # PG tables with double quotes but NO special chars yields an error, so
+        # we need an if statement here.
+        
+        # This is not needed in dbo = MS because double quotes are automatically added
+        # to all GDAL statements (see util.py/read_geospatial_command()) without issue.
+
         if re.search(r'[^A-Za-z0-9_]+', table) and dbo.type == 'PG':
             table = '"' + table + '"'
 
