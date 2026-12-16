@@ -390,7 +390,7 @@ def gpkg_to_shp_bulk(   path,
 
     return
 
-def upload_geospatial(dbo, path, schema = None, table = None, port = 5432, srid = '2263', gdal_data_loc=GDAL_DATA_LOC,
+def upload_geospatial(dbo, path, schema = None, table = None, srid = '2263', gdal_data_loc=GDAL_DATA_LOC,
                         precision=False, private=False, encoding=None, print_cmd=False, 
                         skip_failures = '', temp = True, days = 7, extra_cmd = None):
 
@@ -402,7 +402,6 @@ def upload_geospatial(dbo, path, schema = None, table = None, port = 5432, srid 
     :param dbo: Database connection
     :param schema (str): Schema that the imported geopackage data will be found
     :param table (str): SINGLE TABLE EXPORT ONLY. Name of table in db.
-    :param port (int): Optional port
     :param srid (str): SRID for geometry. Defaults to 2263
     :param gdal_data_loc:
     :param precision (bool): Default to False
@@ -437,7 +436,7 @@ def upload_geospatial(dbo, path, schema = None, table = None, port = 5432, srid 
         precision = ''
 
     # create a dictionary 
-    input_tbl_names = set_up_geo_tbl_dict(dbo, path, table, input_table)
+    input_tbl_names = set_up_bulk_geo_tbl_dict(dbo, path, table, input_table)
 
     # loop through file names and db upload names
     for file_tbl, table in input_tbl_names.items():
@@ -460,7 +459,7 @@ def upload_geospatial(dbo, path, schema = None, table = None, port = 5432, srid 
 
         # produce command
         cmd = read_geospatial_command(dbo, gdal_data_loc, srid, path, schema, table,
-                                      file_tbl, precision, port, skip_failures)
+                                      file_tbl, precision, skip_failures)
     
         if extra_cmd:
             cmd = cmd + f' {extra_cmd}'

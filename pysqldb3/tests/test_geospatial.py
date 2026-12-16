@@ -268,7 +268,7 @@ class TestReadgpkgPG:
     def test_input_gpkg_special_char_name(self):
 
         gpkg_name = "testgpkg.gpkg"
-        unique_table_name = 'F!unky N@mE?'
+        unique_table_name = '3F!unky N@mE?'
 
         # Assert successful
         assert gpkg_name in os.listdir(FOLDER_PATH)
@@ -279,7 +279,7 @@ class TestReadgpkgPG:
                                 table=unique_table_name, schema=pg_schema, print_cmd=True)
 
         # Assert read_gpkg happened successfully and contents are correct
-        assert db.table_exists(schema=pg_schema, table = unique_table_name)
+        assert db.table_exists(schema=pg_schema, table = '"' + unique_table_name.lower() + '"')
 
         table_df = db.dfquery(f'select * from {pg_schema}."{unique_table_name.lower()}"')
 
@@ -562,7 +562,7 @@ class TestReadgpkgMS:
                                 table=unique_table_name, schema=ms_schema, print_cmd=True)
 
         # Assert read_gpkg happened successfully and contents are correct
-        assert sql.table_exists(schema = ms_schema, table=unique_table_name)
+        assert sql.table_exists(schema = ms_schema, table= unique_table_name)
 
         # todo: this fails because odbc 17 driver isnt supporting geometry
         table_df = sql.dfquery(f'select * from {ms_schema}."{unique_table_name}"')
@@ -1959,7 +1959,7 @@ class TestReadShpPG:
         s.upload_geospatial(dbo=db, path=os.path.join(fp, shp_name), schema=pg_schema, table = unique_table_name, print_cmd=True)
 
         # Assert read_shp happened successfully and contents are correct
-        assert db.table_exists(schema=pg_schema, table=unique_table_name.lower()), f'table {unique_table_name} does not exist'
+        assert db.table_exists(schema=pg_schema, table='"' + unique_table_name.lower() + '"'), f'table {unique_table_name} does not exist'
         table_df = db.dfquery(f'select * from {pg_schema}."{unique_table_name.lower()}"')
 
         assert set(table_df.columns) == {'ogc_fid', 'gid', 'some_value', 'geom'}, "columns don't match"
@@ -2964,14 +2964,14 @@ class TestFeatureClassToTablePg:
 
     def test_import_fc_special_char(self):
 
-        unique_table_name = 'F!unky N@mE?'
+        unique_table_name = '1F!unky N@mE?'
 
         db.drop_table(table=unique_table_name, schema=db.default_schema)
         assert not db.table_exists(unique_table_name, schema=db.default_schema)
 
         db.feature_class_to_table(os.path.join(fgdb, 'lion'), unique_table_name,
                                   schema=None,  extra_cmd='-nlt MULTILINESTRING')
-        assert db.table_exists(unique_table_name.lower(), schema=db.default_schema)
+        assert db.table_exists(f'"{unique_table_name.lower()}"', schema=db.default_schema)
 
         db.drop_table(db.default_schema, unique_table_name.lower())
 
@@ -3158,13 +3158,14 @@ class TestFeatureClassToTableMs:
 
     def test_import_fc_special_char(self):
 
-        unique_table_name = 'F!unky N@mE?'
+        unique_table_name = '1F!unky N@mE?'
 
         sql.drop_table(table=unique_table_name, schema=ms_schema)
         assert not sql.table_exists(unique_table_name, schema=ms_schema)
 
         sql.feature_class_to_table(os.path.join(fgdb, 'lion'), unique_table_name,
-                                  schema=ms_schema,  extra_cmd='-nlt MULTILINESTRING')
+                                  schema=ms_schema,  extra_cmd='-nlt MULTILINESTRING',
+                                  print_cmd = True)
         assert sql.table_exists(unique_table_name.lower(), schema=ms_schema)
 
         sql.drop_table(ms_schema, unique_table_name.lower())

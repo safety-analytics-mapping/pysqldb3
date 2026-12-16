@@ -1993,14 +1993,13 @@ class DbConnect:
         write_geospatial(dbo = self, path = path, query = query,
                             cmd = cmd, gdal_data_loc = gdal_data_loc, print_cmd = print_cmd, srid = srid)
         
-    def feature_class_to_table(self, path, table, schema=None, port = 5432, srid = '2263', private=False,
+    def feature_class_to_table(self, path, table, schema=None, srid = '2263', private=False,
                                fc_encoding=None, skip_failures='', extra_cmd = None, temp = True, days = 7, print_cmd = False):
         """
         Imports shape file feature class to database. This uses GDAL to generate the table.
         :param path: Filepath to the geodatabase. Must end with .gdb/[feature_class_name]
         :param table: Table name to use in the database
         :param schema: Schema to use in the database
-        :param port: Defaults to 5432
         :param srid: SRID to use (defaults to 2263)
         :param private: If True any new tables will override defaut grant select permissions; defaults to False
         :param fc_encoding: Defaults to None; if not None, sets the PG client encoding while uploading the feature class
@@ -2017,7 +2016,7 @@ class DbConnect:
         if not schema:
             schema = self.default_schema
 
-        upload_geospatial(dbo = self, path = path, schema = schema, table = table, port = port, srid = srid, private = private,
+        upload_geospatial(dbo = self, path = path, schema = schema, table = table, srid = srid, private = private,
                           encoding = fc_encoding, skip_failures = skip_failures, extra_cmd = extra_cmd, temp = temp, days = days,
                           print_cmd=print_cmd)
         
@@ -2040,7 +2039,7 @@ class DbConnect:
                          gdal_data_loc = gdal_data_loc, print_cmd = print_cmd, srid = srid)
 
     def shp_to_table(self, path, table=None, schema=None,
-                     srid=2263, port=5432, gdal_data_loc=GDAL_DATA_LOC, precision=False, private=False, temp=True,
+                     srid=2263, gdal_data_loc=GDAL_DATA_LOC, precision=False, private=False, temp=True,
                      shp_encoding=None, extra_cmd = None, print_cmd=False, days=7):
         """
         Imports shape file to database. This uses GDAL to generate the table.
@@ -2048,7 +2047,6 @@ class DbConnect:
         :param table: Table name to use in the database
         :param schema: Schema to use in the database (defaults to db's default schema)
         :param srid:  SRID to use (defaults to 2263)
-        :param port: Defaults to 5432
         :param gdal_data_loc: File path fo the GDAL data (defaults to C:\\Program Files (x86)\\GDAL\\gdal-data)
         :param precision:  Sets precision flag in ogr (defaults to -lco precision=NO)
         :param private: Flag for permissions in database (Defaults to False - will only grant select to public)
@@ -2061,12 +2059,12 @@ class DbConnect:
         :return:
         """
 
-        upload_geospatial(dbo = self, path = path,  schema = schema, table = table, port = port,
+        upload_geospatial(dbo = self, path = path,  schema = schema, table = table,
                             srid = srid, gdal_data_loc = gdal_data_loc, precision=precision, private=private, encoding=shp_encoding,
                             temp = temp, days = days, extra_cmd = extra_cmd, print_cmd=print_cmd)
 
     def gpkg_to_table(self, path=None, schema=None, table =None, 
-                     srid=2263, port=5432, gdal_data_loc=GDAL_DATA_LOC, precision=False, private=False, temp=True,
+                     srid=2263, gdal_data_loc=GDAL_DATA_LOC, precision=False, private=False, temp=True,
                      gpkg_encoding=None, extra_cmd = None, print_cmd=False, days=7):
         """
         Imports single geopackage table to database. This uses GDAL to generate the table.
@@ -2076,7 +2074,6 @@ class DbConnect:
         :param schema: Schema to use in the database (defaults to db's default schema)
         :param table: (Optional) output table name in database. If blank, output name will match geopackage table name.
         :param srid:  SRID to use (defaults to 2263)
-        :param port: Defaults to 5432
         :param gdal_data_loc: File path fo the GDAL data (defaults to C:\\Program Files (x86)\\GDAL\\gdal-data)
         :param precision:  Sets precision flag in ogr (defaults to -lco precision=NO)
         :param private: Flag for permissions in database (Defaults to False - will only grant select to public)
@@ -2092,7 +2089,7 @@ class DbConnect:
                  
         """
 
-        upload_geospatial(dbo = self, path = path, schema = schema, table = table, port = port,
+        upload_geospatial(dbo = self, path = path, schema = schema, table = table,
                             srid = srid, gdal_data_loc = gdal_data_loc, precision=precision, private=private, encoding=gpkg_encoding,
                             temp = temp, days = days, extra_cmd = extra_cmd, print_cmd=print_cmd)
 

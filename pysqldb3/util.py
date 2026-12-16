@@ -522,7 +522,7 @@ def decompress_and_parse_file_path(path = None):
     return path, file_dir, input_file, input_table
 
 def read_geospatial_command(dbo, gdal_data_loc, srid, full_path, schema,
-                            table, input_tbl, precision, port, skip_failures = None):
+                            table, input_tbl, precision, skip_failures = None):
     
     """"
     Generate the cmd text to read a Geospatial file into the database
@@ -541,7 +541,6 @@ def read_geospatial_command(dbo, gdal_data_loc, srid, full_path, schema,
             schema = schema,
             tbl_name = table,
             perc=precision,
-            port=port
         )
 
     elif dbo.type == 'MS' and '.gpkg' in full_path:
@@ -556,7 +555,6 @@ def read_geospatial_command(dbo, gdal_data_loc, srid, full_path, schema,
                 schema=schema,
                 tbl_name='"' + table + '"',
                 perc=precision,
-                port=port
             )
             cmd.replace(";UID={user};PWD={password}", "")
 
@@ -573,7 +571,6 @@ def read_geospatial_command(dbo, gdal_data_loc, srid, full_path, schema,
                 schema=schema,
                 tbl_name='"' + table + '"',
                 perc=precision,
-                port=port
             )
 
     elif dbo.type == 'PG' and '.shp' in full_path:
@@ -588,8 +585,7 @@ def read_geospatial_command(dbo, gdal_data_loc, srid, full_path, schema,
                     shp = full_path,
                     schema = schema,
                     tbl_name = table,
-                    perc = precision,
-                    port = port)
+                    perc = precision)
 
     elif dbo.type == 'MS' and '.shp' in full_path:
         
@@ -603,7 +599,6 @@ def read_geospatial_command(dbo, gdal_data_loc, srid, full_path, schema,
                 schema = schema,
                 tbl_name = '"' + table + '"',
                 perc = precision,
-                port = port
             )
             cmd.replace(";UID={user};PWD={password}", "")
 
@@ -619,7 +614,6 @@ def read_geospatial_command(dbo, gdal_data_loc, srid, full_path, schema,
                 schema = schema,
                 tbl_name = '"' + table + '"',
                 perc = precision,
-                port = port
             )
     
     elif dbo.type == 'PG' and '.gdb' in full_path:
@@ -855,7 +849,7 @@ def clean_table_name(table = None, input_tbl = None, full_path = None):
 
     return table
 
-def set_up_geo_tbl_dict(dbo, full_path, table, input_tbl = None):
+def set_up_bulk_geo_tbl_dict(dbo, full_path, table, input_tbl = None):
 
     """
     Sets up the dictionary for bulk uploading loop based on the type of geospatial input file
@@ -890,12 +884,8 @@ def set_up_geo_tbl_dict(dbo, full_path, table, input_tbl = None):
         # this is for zip files containing sShps
         file_tbl_names[file_name.replace('.shp', '')] = table
 
-    elif file_name.endswith('.shp') and '.gdb' not in full_path:
-        # compressed files if statement
-        file_tbl_names[file_name.replace('.shp', '')] = table
-      
     elif '.gdb' in full_path and input_tbl:
-        file_tbl_names[input_tbl.replace('.shp', '')] = table
+        file_tbl_names[input_tbl] = table
 
     elif '.gpkg' in full_path and input_tbl:
         file_tbl_names[input_tbl] = table
