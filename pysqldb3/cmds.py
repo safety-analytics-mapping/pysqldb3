@@ -50,7 +50,7 @@ ogr2ogr --config GDAL_DATA "{gdal_data}" -overwrite -f "ESRI Shapefile" "{full_p
 """.replace('\n', ' ')
 
 READ_SHP_CMD_PG = r"""ogr2ogr --config GDAL_DATA "{gdal_data}" -nlt PROMOTE_TO_MULTI -overwrite -a_srs 
-"EPSG:{srid}" -progress -f "PostgreSQL" PG:"host={host} port={port} dbname={dbname} 
+"EPSG:{srid}" -progress -f "PostgreSQL" PG:"host={host} dbname={dbname} 
 user={user} password={password}" "{shp}" -nln {schema}.{tbl_name} {perc}
 """.replace('\n', ' ')
 
@@ -82,7 +82,7 @@ ogr2ogr --config GDAL_DATA "{gdal_data}" {_overwrite} -f "GPKG" {_update} "{full
 """.replace('\n', ' ')
 
 READ_GPKG_CMD_PG = r"""ogr2ogr --config GDAL_DATA "{gdal_data}" -nlt PROMOTE_TO_MULTI -lco OVERWRITE=YES -overwrite -a_srs 
-"EPSG:{srid}" -progress -f "PostgreSQL" PG:"host={host} port={port} dbname={dbname} 
+"EPSG:{srid}" -progress -f "PostgreSQL" PG:"host={host} dbname={dbname} 
 user={user} password={password}" "{gpkg_name}" {gpkg_tbl} -nln {schema}.{tbl_name} {perc}
 """.replace('\n', ' ')
 
@@ -98,7 +98,7 @@ WRITE_GPKG_CMD_SHP = r'ogr2ogr -f "ESRI Shapefile" "{shp_path}" "{gpkg_path}" {g
 
 WRITE_GDB_CMD_GPKG = r'ogr2ogr -f GPKG {_update} "{gpkg_path}" -nln {gpkg_tbl}  "{shp_path}" {feature_class}'
 
-COUNT_GPKG_LAYERS = r'ogrinfo "{full_path}"' # command used for reading in all geopackage tables
+COUNT_GEOSPATIAL_LAYERS = r'ogrinfo "{full_path}"' # command used for reading in geopackage or geodatabase tables
 
 """
 Db to Db IO 
